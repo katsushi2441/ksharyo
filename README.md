@@ -9,6 +9,7 @@
 
 - MIT License / 株式会社エクスブリッジ
 - デモ: https://proto.exbridge.jp/ksharyo/ （架空の整備工場と取引先3社。訪問した人ごとに別のデータベースで、2日で消えます）
+- 導入版（kappstore）: https://kappstore.exbridge.jp/app.php?id=ad788d4ece251e08#ref=github-ksharyo
 - 置き方: [docs/01_setup.md](docs/01_setup.md)
 - AI（Claude などから読む MCP）: [docs/02_ai_mcp.md](docs/02_ai_mcp.md)
 - 確かめた条文と版・公表ページ・未確認のこと: [data/NOTICE.md](data/NOTICE.md)
