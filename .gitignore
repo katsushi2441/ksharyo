@@ -1,0 +1,6 @@
+outputs/
+*.sqlite
+ksharyo_data/
+public/ksharyo_config.php
+__pycache__/
+.env

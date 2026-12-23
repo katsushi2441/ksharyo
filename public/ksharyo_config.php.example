@@ -1,0 +1,7 @@
+<?php
+/** Kurage 社用車台帳 の設定。このファイルを ksharyo_config.php という名前で、ksharyo.php と同じ場所に置く。 */
+define('SY_ORG_NAME', '株式会社サンプル自動車整備');   // 画面と印刷に出す整備工場の名前
+define('SY_PASS', 'ここを長い合言葉に変える');         // 整備工場の人が入る合言葉（空のままでは入れない）
+
+// AI（MCP）の窓口。空なら窓口は閉じている（docs/02_ai_mcp.md）
+define('SY_API_TOKEN', '');
