@@ -5,3 +5,7 @@ define('SY_PASS', 'ここを長い合言葉に変える');         // 整備工�
 
 // AI（MCP）の窓口。空なら窓口は閉じている（docs/02_ai_mcp.md）
 define('SY_API_TOKEN', '');
+
+// 変えなくてよい設定（必要なときだけ）
+// define('SY_DATA_DIR', __DIR__ . '/ksharyo_data');  // データ（SQLite）を置くフォルダ。公開フォルダの外に置くときに
+// define('SY_BRAND_COLOR', '#1d5fa8');               // 画面の色

@@ -590,7 +590,7 @@ function sy_page_settings(): void
     echo '<div class="card" style="max-width:720px"><h1>設定</h1>' . sy_msgs($msg, '') . '<form method="post">' . sy_csrf() . '<p class="mut">何日前から「近い」とみるかを決めます。法令の日数ではなく、案内や手配にかかる時間から決める値です。</p>';
     foreach (sy_soon_defaults() as $k => [$def, $label]) echo '<label class="f">' . h($label) . 'が「近い」とみる日数（初めは ' . $def . '日）</label><input type="text" name="soon_' . h($k) . '" value="' . sy_soon($k) . '" inputmode="numeric">';
     echo '<p style="margin-top:12px"><button class="btn">保存</button></p></form>'
-       . '<h2 style="margin-top:18px">整備工場の名前・合言葉・AI の窓口</h2><p class="mut">ksharyo_config.php に書きます（SY_ORG_NAME・SY_PASS・SY_API_TOKEN）。取引先の合言葉は、取引先の画面の「直す」で決めます。</p></div>';
+       . '<h2 style="margin-top:18px">整備工場の名前・合言葉・AI の窓口</h2><p class="mut">ksharyo_config.php に書きます（SY_ORG_NAME・SY_PASS・SY_API_TOKEN）。取引先の合言葉は、取引先の画面の「直す・合言葉」で決めます。</p></div>';
     sy_foot();
 }
 
@@ -937,6 +937,8 @@ function sy_page_check_edit(int $id): void
         if (!sy_csrf_ok()) $err = '画面を開き直してから、もう一度保存してください。';
         elseif (!empty($_POST['delete'])) { sy_exec('DELETE FROM checks WHERE id = ?', array($id)); sy_go(sy_u('checks', array('co' => $co, 'm' => substr((string)$r['check_date'], 0, 7)))); return; }
         if (!$err) $err = sy_check_refs($v, $co);
+        if (!$err && $v['check_date'] > sy_today()) $err = '確認した日が先の日になっています。';
+        if (!$err && $v['method'] !== 'face' && $v['method_note'] === '') $err = '対面でないときは、方法の中身を書いてください。';
         if (!$err) { sy_update('checks', $id, $v + array('note' => '')); sy_go(sy_u('checks', array('co' => $co, 'm' => substr((string)$v['check_date'], 0, 7)))); return; }
     }
     sy_head('記録を直す｜' . SY_NAME); sy_top('checks');
@@ -1198,7 +1200,7 @@ function sy_mcp_cmd(string $cmd, array $a): array
         foreach ($d['drivers'] as $x) if ($x['date'] !== '') $lines[] = '・' . $x['d']['name'] . ' 様の運転免許証の有効期限　' . $x['date'];
         foreach ($d['notify'] as $x) $lines[] = '・' . $x['m']['name'] . ' 様の' . ($x['m']['role'] === 'main' ? '安全運転管理者' : '副安全運転管理者') . 'の' . $x['what'] . '　' . $x['due'] . ' まで（道路交通法 第74条の3第5項）';
         foreach ($d['bases'] as $x) $lines[] = '・' . $x['b']['name'] . '：' . implode('／', $x['s']['why']);
-        $body = ($c['contact'] !== '' ? $c['name'] . '　' . $c['contact'] . ' 様' : $c['name'] . ' ご担当者様') . "\n\nいつもお世話になっております。" . SY_ORG_NAME . "です。\n社用車の台帳で、期限が近いもの・確かめていただきたいものをお知らせします。\n\n" . ($lines ? implode("\n", $lines) : '・いまお知らせする期限はありません。') . "\n\n車検・点検のご予約は、このメールへのご返信かお電話でお知らせください。\n期限の日付は台帳の記録から出した目安です。車検証・免許証の日付もあわせてご確認ください。\n";
+        $body = ($c['contact'] !== '' ? $c['name'] . '　' . $c['contact'] . ' 様' : $c['name'] . ' ご担当者様') . "\n\nいつもお世話になっております。" . SY_ORG_NAME . "です。\n社用車の台帳で、期限が近いもの・確かめていただきたいものをお知らせします。\n\n" . ($lines ? implode("\n", $lines) : '・いまお知らせする期限はありません。') . "\n\nご不明な点は、このメールへのご返信でお知らせください。\n期限の日付は台帳の記録から出した目安です。車検証・免許証の日付もあわせてご確認ください。\n";
         return array('draft' => true, 'to_company' => $c['name'], 'subject' => '【' . SY_ORG_NAME . '】社用車の期限のお知らせ（' . sy_month_label(substr(sy_today(), 0, 7)) . '）', 'body' => $body, 'note' => '下書きです。送っていません。内容を人が確かめてから、メールで送ってください。' . $note);
     }
     if ($cmd === 'rules') return array('safety_manager' => array('cars' => SY_MGR_CARS, 'bus_capacity' => SY_MGR_BUS_CAPACITY, 'bike_weight' => SY_BIKE_WEIGHT, 'basis' => '道路交通法 第74条の3第1項・規則 第9条の8'), 'sub_manager' => array('from' => SY_SUB_CARS, 'per' => SY_SUB_CARS, 'basis' => '道路交通法 第74条の3第4項・規則 第9条の8第2項・第9条の11'),
